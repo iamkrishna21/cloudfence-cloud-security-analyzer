@@ -1,0 +1,17 @@
+# 15 technical interview questions and answers
+
+1. **How does CloudFence recognize a public database?** It looks for literal true in the RDS instance's public accessibility property in HCL, CloudFormation or a read-only AWS response. Route tables and security groups still determine reachability.
+2. **Why parse HCL instead of searching for security group text?** The syntax tree distinguishes resources, nested blocks and attributes, preserves positions, and keeps references symbolic. Text searches can confuse comments and neighboring resources.
+3. **How does a separately declared S3 control attach to a bucket?** The static resolver indexes direct references to a bucket's id or bucket attribute by module directory and logical name. A different module can reuse the name without inheriting that control.
+4. **What happens to a CloudFormation intrinsic?** YAML short forms normalize to symbolic mappings such as Ref or Fn::If. Rules requiring a literal Boolean do not infer one from these mappings.
+5. **Why is missing S3 encryption informational?** S3 encrypts new objects at rest by default. Absence of an explicit declaration is an evidence gap about the desired encryption mode and key management.
+6. **How do IAM checks treat Deny and conditions?** Allow statements are candidates. The unconditional administrator and universal-principal checks require the absence of conditions. Standalone wildcard findings can still merit review under a condition.
+7. **What makes a scanner finding stable?** The fingerprint hashes rule ID, relative file and resource address. Repeated ingress entries collapse to one issue per rule/resource. Secret observations use their line as part of the address.
+8. **How does the score work?** Deduplicated severities contribute 40, 16, 6, 2 or zero points. An exponential transform maps the sum onto 0–100. The report also exposes counts and points to explain a saturated score.
+9. **How are secrets kept out of reports?** Text and structured detectors retain matched literals only while analyzing the submission. Evidence uses redacted statements. Exports, database rows and error responses are tested with synthetic sentinels.
+10. **When can a patch change a source field directly?** A small allowlist maps a known risky scalar to a reviewed replacement. Parser locations and exact line matching must both agree. Other cases produce a separate review-note patch.
+11. **How are partially written scans prevented?** SQLAlchemy writes the scan, findings and execution counters in one transaction. History queries list committed scans and reconstruct results in the original finding order.
+12. **How do missing AWS permissions affect a result?** Failed reads add coverage diagnostics. A denied bucket-encryption read does not become a missing-encryption finding. Each selected service has an explicit inventory limit.
+13. **How is the AWS adapter tested without an account?** Botocore Stubber supplies modeled responses, pagination tokens and AccessDenied responses to real SDK clients initialized with synthetic credentials.
+14. **How does CI fail while preserving its report?** The workflow records the CLI exit status, uploads the SARIF artifact, optionally sends it to Code Scanning, then enforces the recorded exit status.
+15. **What would you change for a multi-user deployment?** Introduce authentication, per-tenant authorization and storage isolation, bounded worker queues and retention controls. The current process and SQLite scope are designed for a trusted local user.
