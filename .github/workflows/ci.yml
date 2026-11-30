@@ -13,15 +13,17 @@ jobs:
     uses: ./.github/workflows/cloudfence.yml
     permissions:
       contents: read
+      security-events: write
     with:
       scanner_repository: ${{ github.repository }}
       scanner_ref: ${{ github.sha }}
       scan_path: examples/secure
       fail_on: Low
+      upload_sarif: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
   containers:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Build and start both services
