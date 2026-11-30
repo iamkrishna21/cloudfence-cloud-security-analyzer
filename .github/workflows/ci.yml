@@ -25,12 +25,14 @@ jobs:
         with:
           persist-credentials: false
       - name: Build and start both services
-        run: docker compose up -d --build
+        run: docker compose up -d --build --wait --wait-timeout 120
       - name: Verify API scan and dashboard readiness
         shell: bash
         run: |
-          curl --retry 20 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8000/health
-          curl --retry 20 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8501/_stcore/health
+          curl -fsS http://127.0.0.1:8000/health
+          curl -fsS http://127.0.0.1:8501/_stcore/health
           curl -fsS -H 'Content-Type: application/json' -d '{"files":[{"path":"Dockerfile","content":"FROM alpine:latest"}]}' http://127.0.0.1:8000/scan | jq -e '.summary.total == 1'
+      - if: failure()
+        run: docker compose logs --no-color
       - if: always()
         run: docker compose down -v

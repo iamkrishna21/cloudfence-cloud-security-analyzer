@@ -3,12 +3,26 @@ services:
     build: .
     ports: ["127.0.0.1:8000:8000"]
     volumes: ["state:/opt/cloudfence/data"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).read()"]
+      interval: 5s
+      timeout: 4s
+      start_period: 10s
+      retries: 10
   dashboard:
     build: .
-    depends_on: [api]
+    depends_on:
+      api:
+        condition: service_healthy
     environment:
       CLOUDFENCE_API: http://api:8000
     command: ["streamlit", "run", "frontend/app.py", "--server.address", "0.0.0.0", "--server.port", "8501"]
     ports: ["127.0.0.1:8501:8501"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3).read()"]
+      interval: 5s
+      timeout: 4s
+      start_period: 10s
+      retries: 10
 volumes:
   state: {}
