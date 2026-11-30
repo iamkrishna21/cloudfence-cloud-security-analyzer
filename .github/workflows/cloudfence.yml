@@ -1,0 +1,71 @@
+name: CloudFence infrastructure review
+on:
+  workflow_call:
+    inputs:
+      scanner_repository:
+        required: true
+        type: string
+      scanner_ref:
+        required: true
+        type: string
+      scan_path:
+        type: string
+        default: infra
+      fail_on:
+        type: string
+        default: High
+      upload_sarif:
+        type: boolean
+        default: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: target
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.scanner_repository }}
+          ref: ${{ inputs.scanner_ref }}
+          persist-credentials: false
+          path: analyzer
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: analyzer/requirements*.txt
+      - run: python -m pip install -r analyzer/requirements-dev.txt
+      - name: Test analyzer
+        working-directory: analyzer
+        run: python -m pytest
+      - name: Scan caller configuration
+        id: scan
+        working-directory: analyzer
+        shell: bash
+        env:
+          SCAN_PATH: ${{ inputs.scan_path }}
+          FAIL_ON: ${{ inputs.fail_on }}
+        run: |
+          root="$(realpath ../target)"
+          target="$(realpath -e -- "$root/$SCAN_PATH")"
+          [[ "$target" == "$root/"* || "$target" == "$root" ]] || exit 2
+          status=0
+          python -m scanner.cli "$target" --format sarif --sarif-root "$root" --out ../cloudfence.sarif --fail-on "$FAIL_ON" || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('cloudfence.sarif') != '' }}
+        with:
+          name: cloudfence-sarif
+          path: cloudfence.sarif
+      - uses: github/codeql-action/upload-sarif@v4
+        if: ${{ inputs.upload_sarif && hashFiles('cloudfence.sarif') != '' }}
+        with:
+          sarif_file: cloudfence.sarif
+          checkout_path: ${{ github.workspace }}/target
+      - name: Enforce configured threshold
+        if: ${{ always() && steps.scan.outputs.status != '' }}
+        env:
+          STATUS: ${{ steps.scan.outputs.status }}
+        run: exit "$STATUS"

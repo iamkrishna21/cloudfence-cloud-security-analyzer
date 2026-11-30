@@ -1,0 +1,14 @@
+services:
+  api:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["state:/opt/cloudfence/data"]
+  dashboard:
+    build: .
+    depends_on: [api]
+    environment:
+      CLOUDFENCE_API: http://api:8000
+    command: ["streamlit", "run", "frontend/app.py", "--server.address", "0.0.0.0", "--server.port", "8501"]
+    ports: ["127.0.0.1:8501:8501"]
+volumes:
+  state: {}
