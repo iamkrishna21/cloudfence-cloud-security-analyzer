@@ -17,6 +17,12 @@ CloudFence ships a Python static analyzer, a local SQLite-backed API and a ten-v
 - A local timed suite invocation took 5.01 seconds wall time and 3.96 seconds of measured process CPU. These measurements describe that test invocation only.
 - Release directory scanning with Gitleaks returned zero leaks. The intentionally vulnerable examples use synthetic values.
 
+## Public release verification
+
+The repository is public under [iamkrishna21/cloudfence-cloud-security-analyzer](https://github.com/iamkrishna21/cloudfence-cloud-security-analyzer). The hosted Python 3.12 test and scan job passed. The Docker job built both services on Linux, waited for their health probes, and submitted a real scan through the API. [Verified workflow run](https://github.com/iamkrishna21/cloudfence-cloud-security-analyzer/actions/runs/46514096859)
+
+The first container smoke check attempted a request during startup and received a connection reset. Explicit Compose health checks and service readiness dependencies resolved it. The final workflow uploaded SARIF for the secure examples and passed its severity gate. GitHub Code Scanning analysis 2281539083 recorded zero findings and 29 executed rule definitions, with no ingestion error. The account-inventory check was disabled for this directory scan.
+
 ## Decisions and limits
 
 The project uses the MIT license. Sample configurations focus on analyzer behavior and require deployment-specific prerequisites. Terraform analysis covers source declarations, direct bucket companion references and simple policy documents. There is no external module execution or AWS permission simulation. AWS credentials remain under the API host's standard credential provider. Static inspection, deployment validation and live effective-permission analysis answer different questions.
