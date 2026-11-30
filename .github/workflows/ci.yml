@@ -1,5 +1,6 @@
 name: Test and scan
 on:
+  workflow_dispatch:
   push:
     branches: ['**']
     paths-ignore: ['**/*.md', 'docs/**', 'LICENSE']
