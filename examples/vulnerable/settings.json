@@ -1,0 +1,9 @@
+{
+  "Description": "Synthetic detector fixtures only",
+  "Metadata": {
+    "aws_access_key_id": "AKIA0000000000000000",
+    "api_token": "synthetic-service-token-fixture",
+    "client_secret": "synthetic-client-secret-fixture"
+  },
+  "Resources": {}
+}

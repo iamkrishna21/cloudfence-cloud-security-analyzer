@@ -1,0 +1,7 @@
+{
+  "Metadata": {
+    "api_token": {"Ref": "ServiceSecret"},
+    "client_secret": "{{resolve:secretsmanager:client:SecretString:value}}"
+  },
+  "Resources": {}
+}
